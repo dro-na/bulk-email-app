@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard · Relay</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <%- include('partials/sidebar', { active: 'dashboard' }) %>
+
+    <main class="main">
+      <div class="page-header">
+        <h1>Dashboard</h1>
+        <p>An overview of your sending activity.</p>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="label">Campaigns sent</div>
+          <div class="value"><%= totals.campaign_count %></div>
+        </div>
+        <div class="stat-card sent">
+          <div class="label">Emails delivered</div>
+          <div class="value"><%= totals.total_sent %></div>
+        </div>
+        <div class="stat-card failed">
+          <div class="label">Emails failed</div>
+          <div class="value"><%= totals.total_failed %></div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Skipped (unsubscribed)</div>
+          <div class="value"><%= totals.total_skipped %></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Recent campaigns</h2>
+        <% if (recentCampaigns.length === 0) { %>
+          <div class="empty-state">
+            No campaigns yet. <a href="/send-mail">Send your first email</a>.
+          </div>
+        <% } else { %>
+          <table class="data">
+            <thead>
+              <tr><th>Subject</th><th>Sender</th><th>Status</th><th>Sent</th><th>Failed</th><th>Created</th></tr>
+            </thead>
+            <tbody>
+              <% recentCampaigns.forEach(c => { %>
+                <tr>
+                  <td><a href="/history/<%= c.id %>"><%= c.subject %></a></td>
+                  <td class="mono"><%= c.sender_email %></td>
+                  <td><span class="badge <%= c.status %>"><%= c.status %></span></td>
+                  <td><%= c.sent_count %> / <%= c.total_recipients %></td>
+                  <td><%= c.failed_count %></td>
+                  <td class="mono"><%= c.created_at %></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        <% } %>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

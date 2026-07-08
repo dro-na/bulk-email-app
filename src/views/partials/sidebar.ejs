@@ -1,0 +1,15 @@
+<aside class="sidebar">
+  <div class="brand"><span class="mark">M</span> Relay</div>
+  <nav>
+    <a class="nav-link <%= active === 'dashboard' ? 'active' : '' %>" href="/dashboard">Dashboard</a>
+    <a class="nav-link <%= active === 'send-mail' ? 'active' : '' %>" href="/send-mail">Send mail</a>
+    <a class="nav-link <%= active === 'history' ? 'active' : '' %>" href="/history">Send history</a>
+  </nav>
+  <div class="sidebar-footer">
+    <span class="user-name"><%= currentUser.name %></span>
+    <span class="user-email"><%= currentUser.email %></span>
+    <form action="/logout" method="POST">
+      <button class="logout-btn" type="submit">Log out</button>
+    </form>
+  </div>
+</aside>

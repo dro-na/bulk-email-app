@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Send mail · Relay</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <%- include('partials/sidebar', { active: 'send-mail' }) %>
+
+    <main class="main">
+      <div class="page-header">
+        <h1>Send mail</h1>
+        <p>Compose one message and send it to a list of recipients.</p>
+      </div>
+
+      <% if (error) { %>
+        <div class="alert alert-error"><%= error %></div>
+      <% } %>
+
+      <% if (verifiedSenders.length === 0) { %>
+        <div class="alert alert-error">
+          No verified sender emails are configured. Set <span class="mono">VERIFIED_SENDER_EMAILS</span> in your <span class="mono">.env</span> file before sending.
+        </div>
+      <% } %>
+
+      <form method="POST" action="/send-mail" id="send-form">
+        <div class="card">
+          <h2>Message</h2>
+          <div class="form-grid">
+            <div class="full">
+              <label for="subject">Subject</label>
+              <input type="text" id="subject" name="subject" value="<%= values.subject %>" required maxlength="200">
+            </div>
+
+            <div>
+              <label for="senderName">Sender name</label>
+              <input type="text" id="senderName" name="senderName" value="<%= values.senderName %>" required maxlength="100">
+            </div>
+
+            <div>
+              <label for="senderEmail">Sender email <span class="hint">must be verified</span></label>
+              <input type="email" id="senderEmail" name="senderEmail" value="<%= values.senderEmail %>" required
+                     list="verified-senders" placeholder="you@yourdomain.com">
+              <datalist id="verified-senders">
+                <% verifiedSenders.forEach(s => { %><option value="<%= s %>"><% }) %>
+              </datalist>
+            </div>
+
+            <div class="full">
+              <label for="receivers">Receiver emails <span class="hint">one per line</span></label>
+              <textarea id="receivers" name="receivers" required placeholder="jane@example.com&#10;john@example.com&#10;alex@example.com"><%= values.receivers %></textarea>
+              <div class="field-footer" id="recipient-count">0 recipients detected</div>
+            </div>
+
+            <div class="full">
+              <label for="message">Message</label>
+              <textarea id="message" name="message" required placeholder="Write your message here..."><%= values.message %></textarea>
+              <div class="field-footer">An unsubscribe link is added automatically to every email.</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top: 20px; display: flex; gap: 12px; align-items: center;">
+          <button class="btn" type="submit" id="send-btn">Send campaign</button>
+          <span class="field-footer" style="margin-top:0;">Emails are sent in rate-limited batches — you'll be taken to the live status page.</span>
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <script src="/js/send-mail.js"></script>
+</body>
+</html>

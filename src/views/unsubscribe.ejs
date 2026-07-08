@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unsubscribe · Relay</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="auth-wrap">
+    <div class="auth-card" style="text-align:center;">
+      <div class="brand" style="justify-content:center;"><span class="mark">M</span> Relay</div>
+      <% if (success) { %>
+        <div class="alert alert-success"><%= message %></div>
+      <% } else { %>
+        <div class="alert alert-error"><%= message %></div>
+      <% } %>
+      <p class="sub" style="margin-top:0;">You can close this page.</p>
+    </div>
+  </div>
+</body>
+</html>

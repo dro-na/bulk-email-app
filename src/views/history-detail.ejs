@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= campaign.subject %> · Relay</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <%- include('partials/sidebar', { active: 'history' }) %>
+
+    <main class="main">
+      <a class="back-link" href="/history">&larr; Back to send history</a>
+
+      <div class="page-header">
+        <h1><%= campaign.subject %></h1>
+        <p>Campaign #<%= campaign.id %> · created <%= campaign.created_at %></p>
+      </div>
+
+      <div class="card">
+        <div class="meta-row">
+          <div class="item"><span class="k">Status</span><span class="badge <%= campaign.status %>" id="status-badge"><%= campaign.status %></span></div>
+          <div class="item"><span class="k">From</span><span class="mono"><%= campaign.sender_name %> &lt;<%= campaign.sender_email %>&gt;</span></div>
+          <div class="item"><span class="k">Recipients</span><span id="total-count"><%= campaign.total_recipients %></span></div>
+          <div class="item"><span class="k">Sent</span><span id="sent-count" style="color:var(--stamp-green); font-weight:600;"><%= campaign.sent_count %></span></div>
+          <div class="item"><span class="k">Failed</span><span id="failed-count" style="color:var(--stamp-red); font-weight:600;"><%= campaign.failed_count %></span></div>
+          <div class="item"><span class="k">Skipped</span><span id="skipped-count"><%= campaign.skipped_count %></span></div>
+        </div>
+
+        <div class="progress-bar" id="progress-bar"></div>
+        <div class="field-footer" id="progress-label">&nbsp;</div>
+      </div>
+
+      <div class="card">
+        <h2>Message</h2>
+        <p style="white-space: pre-wrap; font-size: 14px;"><%= campaign.message %></p>
+      </div>
+
+      <div class="card">
+        <h2>Delivery results</h2>
+        <table class="data" id="recipients-table">
+          <thead>
+            <tr><th>Email</th><th>Status</th><th>Detail</th><th>Sent at</th></tr>
+          </thead>
+          <tbody>
+            <% recipients.forEach(r => { %>
+              <tr data-id="<%= r.id %>">
+                <td class="mono"><%= r.email %></td>
+                <td class="status-cell"><span class="badge <%= r.status %>"><%= r.status %></span></td>
+                <td class="detail-cell"><%= r.error_message || '' %></td>
+                <td class="mono sent-at-cell"><%= r.sent_at || '' %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const campaignId = <%= campaign.id %>;
+    let initialStatus = <%- JSON.stringify(campaign.status) %>;
+
+    function renderProgress(c) {
+      const total = c.total_recipients || 1;
+      const bar = document.getElementById('progress-bar');
+      const sentPct = (c.sent_count / total) * 100;
+      const failedPct = (c.failed_count / total) * 100;
+      const skippedPct = (c.skipped_count / total) * 100;
+      bar.innerHTML = `
+        <div class="seg-sent" style="width:${sentPct}%"></div>
+        <div class="seg-failed" style="width:${failedPct}%"></div>
+        <div class="seg-skipped" style="width:${skippedPct}%"></div>
+      `;
+      const done = c.sent_count + c.failed_count + c.skipped_count;
+      document.getElementById('progress-label').textContent =
+        c.status === 'sending' ? `Sending… ${done} / ${c.total_recipients} processed` :
+        c.status === 'completed' ? `Done — ${done} / ${c.total_recipients} processed` :
+        `${done} / ${c.total_recipients} processed`;
+    }
+
+    function applyUpdate(data) {
+      const c = data.campaign;
+      document.getElementById('status-badge').textContent = c.status;
+      document.getElementById('status-badge').className = 'badge ' + c.status;
+      document.getElementById('sent-count').textContent = c.sent_count;
+      document.getElementById('failed-count').textContent = c.failed_count;
+      document.getElementById('skipped-count').textContent = c.skipped_count;
+      renderProgress(c);
+
+      data.recipients.forEach((r) => {
+        const row = document.querySelector(`tr[data-id="${r.id}"]`);
+        if (!row) return;
+        row.querySelector('.status-cell').innerHTML = `<span class="badge ${r.status}">${r.status}</span>`;
+        row.querySelector('.detail-cell').textContent = r.error_message || '';
+        row.querySelector('.sent-at-cell').textContent = r.sent_at || '';
+      });
+
+      return c.status;
+    }
+
+    renderProgress(<%- JSON.stringify(campaign) %>);
+
+    if (initialStatus === 'sending' || initialStatus === 'pending') {
+      const poll = setInterval(async () => {
+        try {
+          const res = await fetch(`/history/${campaignId}/status.json`);
+          if (!res.ok) return;
+          const data = await res.json();
+          const status = applyUpdate(data);
+          if (status === 'completed' || status === 'failed') {
+            clearInterval(poll);
+          }
+        } catch (e) {
+          // network hiccup — just try again on the next tick
+        }
+      }, 2000);
+    }
+  </script>
+</body>
+</html>
